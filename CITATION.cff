@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The saturation function of triangular 3 x 3 patterns"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  A 0-1 matrix is saturated for a pattern if it avoids the pattern, but contains it as soon as any zero is changed to
+  a one. In 2025 Brahms, Duan, Geneson and Greene conjectured that for every triangular 3 x 3 pattern with ones on the
+  diagonal the smallest number of ones in a saturated m x n matrix is 2m+2n-4. This repository has a paper that proves
+  the conjecture and programs that check it for small matrices. Not peer reviewed. The programs are under the MIT
+  License. The paper and the text are under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - 0-1 matrix
+  - forbidden pattern
+  - saturation function
+  - extremal function
+  - triangular matrix

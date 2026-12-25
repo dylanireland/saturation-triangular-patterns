@@ -1,0 +1,930 @@
+% The saturation function of triangular 3 x 3 patterns. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The saturation function of triangular 3 x 3 patterns}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\numberwithin{equation}{section}
+
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\file}[1]{\texttt{#1}}
+% matrices, rows counted from below: \board{columns}{rows}, \one{column}{row}, \cellname{column}{row}{text}
+\newcommand{\board}[2]{\draw[gray!55] (0,0) grid (#1,#2);}
+\newcommand{\one}[2]{\fill (#1-0.5,#2-0.5) circle (0.17);}
+\newcommand{\cellname}[3]{\node at (#1-0.5,#2-0.5) {\scriptsize$#3$};}
+\newcommand{\zerocell}[2]{\draw[thick] (#1-0.92,#2-0.92) rectangle (#1-0.08,#2-0.08);}
+% schematic pictures: a disc is a point of D, a circle is another point, a square is the zero that is looked at
+\newcommand{\pD}[2]{\fill (#1,#2) circle (0.1);}
+\newcommand{\pM}[2]{\filldraw[fill=white] (#1,#2) circle (0.1);}
+\newcommand{\pO}[2]{\filldraw[fill=white] (#1-0.11,#2-0.11) rectangle (#1+0.11,#2+0.11);}
+
+\title[Saturation for triangular patterns]{The saturation function of triangular $3\times3$ patterns}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05B20, 05C35, 05D99, 15B34}
+\keywords{0-1 matrix, forbidden pattern, saturation function, extremal function, triangular matrix}
+
+\begin{document}
+
+\begin{abstract}
+A 0-1 matrix $M$ contains a 0-1 matrix $P$ if one can obtain $P$ from $M$ by deleting rows and columns and changing
+ones to zeros. If $M$ does not contain $P$, but contains it as soon as any zero of $M$ is changed to a one, then $M$
+is called $P$-saturated. The saturation function $\mathrm{sat}(m,n,P)$ is the smallest number of ones in a
+$P$-saturated $m\times n$ matrix. Brahms, Duan, Geneson and Greene conjectured in 2025 that
+$\mathrm{sat}(m,n,T)=2m+2n-4$ for all $m,n\ge3$ and every triangular $3\times3$ matrix $T$ with ones on the diagonal.
+For the identity matrix this was known, by work of Herzog and Trung (1992) and of Brualdi and Cao (2021). We prove the
+conjecture. We also show that all $T$-saturated $m\times n$ matrices have the same number of ones, as for the identity
+matrix, if and only if $m=3$ or $n=3$ or the corner entry of $T$ farthest from the diagonal is $0$. For triangular
+$k\times k$ patterns the corresponding formula is $(k-1)(m+n-k+1)$. A theorem of Fulek and Keszegh allows us to prove it
+for two series of patterns. For $k=4$ it fails for $42$ of the $64$ upper triangular patterns with ones on the diagonal,
+and for the other $22$ it agrees with all values that we computed.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Saturated matrices}
+
+All matrices in this paper have entries $0$ and $1$. A matrix $M$ \emph{contains} a matrix $P\ne0$, which is called
+the \emph{pattern}, if one can obtain $P$ from $M$ by deleting rows and columns and changing ones to zeros. Otherwise
+$M$ \emph{avoids} $P$. The matrix $M$ is \emph{$P$-saturated} if it avoids $P$, but contains $P$ as soon as any of its
+zeros is changed to a one. Let $\sat(m,n,P)$ be the smallest and $\ex(m,n,P)$ the largest number of ones in a
+$P$-saturated matrix with $m$ rows and $n$ columns. If a matrix avoids $P$, we can change zeros to ones until it is
+$P$-saturated. So $\ex(m,n,P)$ is also the largest number of ones in any $m\times n$ matrix that avoids $P$.
+
+A matrix is \emph{triangular} if all entries on one side of the diagonal are $0$. We are concerned with triangular
+patterns that have only ones on the diagonal. For three rows and columns these are the eight matrices
+\begin{equation}\label{eq:T}
+  T=\begin{pmatrix}1&t_{12}&t_{13}\\0&1&t_{23}\\0&0&1\end{pmatrix},\qquad t_{12},t_{13},t_{23}\in\{0,1\},
+\end{equation}
+and their transposes. Figure~\ref{fig:first}(b) shows a matrix with four rows and columns and with $12$ ones that is
+$T$-saturated for all eight of them. It has four zeros. If the zero with the square is changed to a one, the cells
+with the letters form a copy of the pattern with $t_{12}=t_{13}=t_{23}=1$, and therefore of all eight patterns.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  \foreach \c in {1,2,3} {\draw[gray!55] (\c,0.4) -- (\c,3.5);}
+  \foreach \r in {1,2,3} {\draw[gray!55] (0.4,\r) -- (3.5,\r);}
+  \foreach \c/\r/\name in {1/3/A,2/3/B,3/3/C,2/2/P,3/2/E,3/1/Z} {\node[fill=white,inner sep=1.5pt] at (\c,\r) {$\name$};}
+  \foreach \c in {1,2,3} {\node at (\c,0) {\scriptsize$x_{\c}$}; \node at (0,\c) {\scriptsize$y_{\c}$};}
+  \node at (2,-0.9) {(a)};
+  \begin{scope}[xshift=6cm,yshift=0cm]
+    \board{4}{4}
+    \foreach \c/\r in {1/1,2/1,3/1,4/1,1/2,1/3,2/3} {\one{\c}{\r}}
+    \cellname{2}{4}{A}\cellname{3}{4}{B}\cellname{4}{4}{C}\cellname{4}{3}{E}\cellname{4}{2}{Z}
+    \zerocell{3}{3}\cellname{3}{3}{P}
+    \node at (2,-0.9) {(b)};
+  \end{scope}
+  \begin{scope}[xshift=13cm,yshift=0cm]
+    \board{6}{5}
+    \foreach \c in {1,...,6} {\one{\c}{1}\one{\c}{2}}
+    \foreach \r in {3,4,5} {\one{5}{\r}\one{6}{\r}}
+    \node at (3,-0.9) {(c)};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) The names of the entries of $T$. (b) A matrix that is saturated for all eight patterns \eqref{eq:T}. (c)
+The saturated matrix with two full rows and two full columns, for $m=5$ and $n=6$.}\label{fig:first}
+\end{figure}
+
+\subsection{The question}
+
+This paper answers the first part of the following question, which is quoted word for word.
+
+\begin{question}[Brahms, Duan, Geneson and Greene {\cite[Problem 8.2]{BDGG}}]\label{q:source}
+Let $T$ be any $k\times k$ triangular 0-1 matrix with all ones on the diagonal. If $k=3$, we conjecture that
+$\sat(m,n,T)=2m+2n-4$ for $m,n\ge3$. For $k>3$, what conditions need to be placed to ensure that
+$\sat(m,n,T)=(k-1)(m+n-k+1)$ for $m,n\ge k$?
+\end{question}
+
+The evidence in \cite{BDGG} consists of the values $8$, $10$, $12$ and $14$ for $(m,n)=(3,3)$, $(3,4)$, $(4,4)$ and
+$(4,5)$, which were found with an integer linear program and are the same for all patterns \eqref{eq:T}.
+
+\subsection{What was known}
+
+For the identity matrix $I_k$ all saturated matrices have the same number of ones,
+\begin{equation}\label{eq:BC}
+  \sat(m,n,I_k)=\ex(m,n,I_k)=(k-1)(m+n-k+1)\qquad(m,n\ge k).
+\end{equation}
+This was first found in commutative algebra. The sets of cells that contain no copy of $I_k$ form a simplicial complex
+that belongs to the ideal of the $k\times k$ minors of a matrix of indeterminates. Its facets, which are the
+$I_k$-saturated matrices, are the unions of $k-1$ disjoint paths with fixed ends, and every such union has
+$(k-1)(m+n-k+1)$ cells. The proof is due to Herzog and Trung \cite{HT} in 1992 (quoted from the survey \cite[Proposition
+6.4 and the text after it]{BrC}). Brualdi and Cao \cite{BC} found \eqref{eq:BC} again and began the study of saturated 0-1
+matrices.
+
+Fulek and Keszegh \cite{FK} introduced the function $\sat$. They proved that for a fixed pattern $P$ the numbers
+$\sat(n,n,P)$ are either bounded or of the order $n$, and that
+\begin{equation}\label{eq:FKupper}
+  \sat(m,n,P)\le(k-1)n+(l-1)m-(k-1)(l-1)
+\end{equation}
+for every pattern $P$ with $k$ rows and $l$ columns \cite[Theorem 1.3]{FK}. For $k=l=3$ the right side is $2m+2n-4$.
+So the first part of Question~\ref{q:source} asks for the lower bound. The result \eqref{eq:BC} for $I_3$ does not
+help for the other patterns \eqref{eq:T}. They contain $I_3$, but, unlike $\ex$, the function $\sat$ is not monotone:
+if ones are added to a pattern, its values can become smaller or larger \cite[Section 1]{FK}. For which permutation
+matrices $P$ the numbers $\sat(n,n,P)$ are bounded was found by Berendsohn \cite{Berendsohn}. Exact values are known
+for few patterns only.
+
+For $k\ge4$ the formula in Question~\ref{q:source} is not true for all triangular patterns. In \cite{BDGG} it is shown
+by computation that $\sat(5,5,P)=20$, while $(k-1)(m+n-k+1)=21$, for the matrix $P$ that one obtains from $I_4$ by
+changing the entry in the upper right corner to $1$.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:main}
+Let $T$ be a triangular $3\times3$ matrix with ones on the diagonal, and let $m,n\ge3$. Then
+\[
+  \sat(m,n,T)=2m+2n-4.
+\]
+\end{theorem}
+
+The second theorem tells when all saturated matrices have the same number of ones.
+
+\begin{theorem}\label{thm:ex}
+Let $T$ be one of the matrices \eqref{eq:T}, and let $m,n\ge3$. If $t_{13}=0$ or $m=3$ or $n=3$, then every
+$T$-saturated $m\times n$ matrix has exactly $2m+2n-4$ ones, so $\ex(m,n,T)=2m+2n-4$. If $t_{13}=1$ and $m,n\ge4$,
+then $\ex(m,n,T)\ge2m+2n-3$.
+\end{theorem}
+
+Fulek and Keszegh showed how the functions $\sat$ and $\ex$ change if a pattern that ends with a single one in the
+lower right corner is extended by another such one. With Theorem~\ref{thm:ex} this gives the following partial answer
+to the second part of Question~\ref{q:source}.
+
+\begin{corollary}\label{cor:k}
+Let $k\ge3$, and let $T$ be the matrix that one obtains from $I_k$ by changing the entry $(1,2)$ or the entry
+$(k-1,k)$ to $1$. Then $\sat(m,n,T)=\ex(m,n,T)=(k-1)(m+n-k+1)$ for all $m,n\ge k$.
+\end{corollary}
+
+For $k=4$ we show in Proposition~\ref{prop:four} that the formula fails for $42$ of the $64$ upper triangular patterns
+with ones on the diagonal. For the other $22$ patterns, which are listed there, it is true for all small $m$ and $n$
+that we could test, and we do not know whether it is always true.
+
+\subsection{The idea of the proof}
+
+Let $M$ be a $T$-saturated matrix. Every row of $M$ contains a leftmost one and every column a lowest one. For most
+patterns these are $m+n-1$ different ones, and it remains to find $m+n-3$ others. The others form a set $D$. If
+$t_{13}=1$, we regard $D$ as the set of edges of a bipartite graph between the columns except the first one and the
+rows except the lowest one, and we show that this graph is connected. Since it has $m+n-2$ vertices, it has at least
+$m+n-3$ edges. If $t_{13}=0$, this graph can be disconnected, and we find enough ones directly: one for each column
+and one for each row if $t_{12}=t_{23}=1$, and a path of $m+n-1$ ones along the lower right boundary of $M$ if
+$t_{12}=0$ or $t_{23}=0$.
+
+All steps have the same form. We take a suitable zero of $M$ and ask which entry of $T$ it represents in the copy of
+$T$ that appears when it is changed to a one. The position of the zero excludes most of the answers, and each of the
+remaining ones gives new ones of $M$ or a copy of $T$ in $M$, which is a contradiction.
+
+Section~\ref{sec:prelim} contains the notation and the facts that hold for all patterns. Sections~\ref{sec:corner} and
+\ref{sec:nocorner} contain the proof of Theorem~\ref{thm:main} for $t_{13}=1$ and $t_{13}=0$, and in
+Section~\ref{sec:ex} we prove Theorem~\ref{thm:ex}. Section~\ref{sec:large} is about patterns with more than three
+rows. Section~\ref{sec:programs} describes two programs that check the statements for small matrices. The proofs do
+not use them.
+
+\section{Notation and first facts}\label{sec:prelim}
+
+\subsection{Points and copies}
+
+Transposition of all matrices exchanges upper and lower triangular patterns, and $\sat(m,n,T)=\sat(n,m,T^{\mathsf
+t})$. So let $T$ be one of the eight matrices \eqref{eq:T}, and let $m,n\ge3$.
+
+We number the columns of a matrix from left to right and its rows \emph{from bottom to top}. The cell $(x,y)$ is in
+column $x$ and row $y$. We identify a matrix with the set $M$ of the cells that contain a one, and call the elements
+of $M$ \emph{points}. We use the letters
+\[
+  \begin{pmatrix}A&B&C\\ &P&E\\ & &Z\end{pmatrix}
+\]
+for the entries of $T$ on and above the diagonal, and write $B\in T$, $C\in T$, $E\in T$ for $t_{12}=1$, $t_{13}=1$,
+$t_{23}=1$. A \emph{copy} of $T$ in a set $M$ of cells is given by three columns $x_1<x_2<x_3$ and three rows
+$y_1<y_2<y_3$ such that $M$ contains the cells
+\[
+  A=(x_1,y_3),\qquad P=(x_2,y_2),\qquad Z=(x_3,y_1),
+\]
+and the cell $B=(x_2,y_3)$ if $B\in T$, the cell $C=(x_3,y_3)$ if $C\in T$, and the cell $E=(x_3,y_2)$ if $E\in T$,
+see Figure~\ref{fig:first}(a). So $M$ is $T$-saturated if and only if it contains no copy of $T$ and for every cell
+$z\notin M$ there is a copy of $T$ in $M\cup\{z\}$. This copy contains $z$. If $z$ is its cell $A$, we say that $z$
+\emph{plays} $A$, and in the same way for the other letters. A cell can play several letters.
+
+\begin{lemma}\label{lem:roles}
+Let $M$ be $T$-saturated, and let $z=(x,y)$ be a cell that is not a point.
+\begin{enumerate}
+\item[(a)] If $x=1$, then $z$ plays only $A$, and $y\ge3$. If $y=1$, then $z$ plays only $Z$, and $x\ge3$. In
+particular $(1,1)$, $(1,2)$ and $(2,1)$ are points.
+\item[(b)] If $z$ plays $A$, then there is no point to the left of $z$ in row $y$. If $z$ plays $Z$, then there is no
+point below $z$ in column $x$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) A cell of the first column can only be in the first column of a copy, and there is only $A$. It is in the row
+$y_3\ge3$. A cell of the lowest row can only be $Z$, and it is in the column $x_3\ge3$.
+
+(b) Suppose that $z$ plays $A$ and that $z'$ is a point to the left of $z$ in its row. If we replace $z$ by $z'$ in
+the copy, we get a copy of $T$ in $M$, a contradiction. The proof for $Z$ is the same.
+\end{proof}
+
+\subsection{Reflection}
+
+The reflection $(x,y)\mapsto(y,x)$ turns a copy of $T$ into a copy of the pattern with $t_{12}$ and $t_{23}$
+exchanged. It exchanges $A$ with $Z$ and $B$ with $E$, and it keeps $P$ and $C$. It also exchanges rows with columns
+and the directions left and down. So every statement that we prove for all saturated matrices has a mirror image. In
+particular, it is enough to prove Theorem~\ref{thm:main} for one of the two patterns with $t_{12}\ne t_{23}$ and given
+$t_{13}$.
+
+\subsection{The upper bound}
+
+Let $M_0$ consist of the rows $1$ and $2$ and the columns $n-1$ and $n$, see Figure~\ref{fig:first}(c). It has
+$2m+2n-4$ points. In every copy of $T$ the cell $A$ is in a row $y_3\ge3$ and a column $x_1\le n-2$, so there is no
+copy of $T$ in $M_0$. Every cell $(x,y)$ that is not in $M_0$ plays $A$ with $x_2=n-1$, $x_3=n$, $y_2=2$ and $y_1=1$.
+Hence $M_0$ is $T$-saturated and $\sat(m,n,T)\le2m+2n-4$. This is the bound \eqref{eq:FKupper} of Fulek and Keszegh.
+It remains to show that every $T$-saturated $M$ has at least $2m+2n-4$ points.
+
+\subsection{Leftmost and lowest points}
+
+For a set $M$ of points let $L$ be the set of the points of $M$ that have no point to the left of them in their row,
+let $U$ be the set of the points that have no point below them in their column, and let $D=M\setminus(L\cup U)$. So a
+point belongs to $D$ if and only if there is a point to the left of it in its row and a point below it in its column.
+We shall use this all the time. The points of $D$ lie in the columns $2,\dots,n$ and the rows $2,\dots,m$.
+
+\begin{lemma}\label{lem:LU}
+Let $M$ be $T$-saturated, and suppose that $C\in T$ or that both $B\in T$ and $E\in T$. Then every row and every
+column contains a point, and $L\cap U=\{(1,1)\}$. Hence $|M|=m+n-1+|D|$.
+\end{lemma}
+
+\begin{proof}
+If $(1,y)$ is not a point, then it plays $A$ by Lemma~\ref{lem:roles}(a), and the cell $B$ or the cell $C$ of the copy
+is a point of row $y$. So every row contains a point, and by reflection every column. Therefore $|L|=m$ and $|U|=n$.
+By Lemma~\ref{lem:roles}(a) the point $(1,1)$ exists, and it belongs to $L\cap U$.
+
+Suppose that $z=(x,y)\ne(1,1)$ belongs to $L\cap U$. The leftmost point of row $1$ and the lowest point of column $1$
+is $(1,1)$, so $x,y\ge2$. As $z$ is the leftmost point of its row and the lowest point of its column, $(1,y)$ and
+$(x,1)$ are not points. Let $B\in T$. The cell $(1,y)$ plays $A$, and the copy has a point $B=(x_2,y)$ in row $y$. So
+$x_2\ge x$. If $x_2=x$, then $P$ is a point below $z$ in column $x$, which is impossible. If $x_2>x$, then $z$ can
+take the place of $A$, and there is a copy of $T$ in $M$, a contradiction. If $E\in T$, we use the reflection. The
+remaining case, $C\in T$ and $B,E\notin T$, will be settled in Lemma~\ref{lem:LUcorner}.
+\end{proof}
+
+So for these patterns we have to show that $|D|\ge m+n-3$.
+
+\section{Patterns with a one in the corner}\label{sec:corner}
+
+In this section $C\in T$, that is $t_{13}=1$, and $M$ is a $T$-saturated matrix. Let $\Gamma$ be the bipartite graph
+with the $m+n-2$ vertices
+\[
+  \text{column }2,\ \dots,\ \text{column }n,\quad\text{row }2,\ \dots,\ \text{row }m,
+\]
+in which column $x$ and row $y$ are joined by an edge if $(x,y)\in D$. We say that two vertices are \emph{linked} if
+they belong to the same connected component of $\Gamma$.
+
+\begin{proposition}\label{prop:connected}
+If $C\in T$, then $\Gamma$ is connected.
+\end{proposition}
+
+A connected graph with $m+n-2$ vertices has at least $m+n-3$ edges. So Proposition~\ref{prop:connected} and
+Lemma~\ref{lem:LU} give $|M|\ge2m+2n-4$. We prove the proposition for the pattern with $B,E\in T$, then for the
+pattern with $B\in T$ and $E\notin T$, which by reflection settles the one with $B\notin T$ and $E\in T$, too, and
+finally for the pattern with $B,E\notin T$. In the schematic pictures a disc is a point of $D$, a circle is a point of
+$M$ that may or may not belong to $D$, and a square is the zero that is being considered.
+
+\subsection{The full triangle}
+
+Let $B,C,E\in T$.
+
+\begin{lemma}\label{lem:full}
+Every row $y\ge2$ is linked to column $2$ or to a row $y'$ with $2\le y'<y$.
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \foreach \c/\t in {0/1,1/2,2.4/x_3} {\draw[gray!55] (\c,-0.3) -- (\c,2.3); \node at (\c,-0.6) {\scriptsize$\t$};}
+  \foreach \r/\t in {0/y_1,1/y_2,2/y} {\draw[gray!55] (-0.3,\r) -- (2.7,\r); \node at (-0.6,\r) {\scriptsize$\t$};}
+  \draw[very thick] (2.4,2) -- (2.4,1);
+  \pM{0}{2}\pO{1}{2}\pD{2.4}{2}\pM{1}{1}\pD{2.4}{1}\pM{2.4}{0}
+  \node at (1.2,-1.2) {(a)};
+  \begin{scope}[xshift=5cm]
+    \foreach \c/\t in {0/1,1/2,2.4/x_3} {\draw[gray!55] (\c,-0.3) -- (\c,2.3); \node at (\c,-0.6) {\scriptsize$\t$};}
+    \foreach \r/\t in {0/y_1,1/y,2/y_3} {\draw[gray!55] (-0.3,\r) -- (2.7,\r); \node at (-0.6,\r) {\scriptsize$\t$};}
+    \draw[very thick] (2.4,1) -- (2.4,2) -- (1,2);
+    \pM{0}{2}\pD{1}{2}\pD{2.4}{2}\pM{0}{1}\pO{1}{1}\pD{2.4}{1}\pM{2.4}{0}
+    \node at (1.2,-1.2) {(b)};
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+    \foreach \c/\t in {0/1,1/x_2,2.4/x_3} {\draw[gray!55] (\c,-0.3) -- (\c,2.3); \node at (\c,-0.6) {\scriptsize$\t$};}
+    \foreach \r/\t in {0/y_1,1/y_2,2/y} {\draw[gray!55] (-0.3,\r) -- (2.7,\r); \node at (-0.6,\r) {\scriptsize$\t$};}
+    \draw[very thick] (2.4,2) -- (2.4,1);
+    \pO{0}{2}\pM{1}{2}\pD{2.4}{2}\pM{1}{1}\pD{2.4}{1}\pM{2.4}{0}
+    \node at (1.2,-1.2) {(c)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The proof of Lemma~\ref{lem:full}: (a) $(2,y)$ plays $B$, (b) $(2,y)$ plays $P$, (c) $(1,y)$ plays $A$. The
+thick lines are paths in $\Gamma$.}\label{fig:full}
+\end{figure}
+
+\begin{proof}
+First let $(1,y)$ and $(2,y)$ be points. Then $(2,y)\in D$, because $(2,1)$ is a point. So row $y$ is joined to column
+$2$.
+
+Next let $(1,y)$ be a point and let $(2,y)$ be none. The cells $C$, $E$ and $Z$ of a copy are in a column $x_3\ge3$.
+So $(2,y)$ plays $A$, $B$ or $P$, but not $A$ by Lemma~\ref{lem:roles}(b). If it plays $B$, see
+Figure~\ref{fig:full}(a), then the copy contains the points $C=(x_3,y)$ and $E=(x_3,y_2)$. They have the points $A$
+and $P$ on their left and the point $Z$ below them, so they belong to $D$. Hence the rows $y$ and $y_2$ are both
+joined to column $x_3$, and $2\le y_2<y$. If $(2,y)$ plays $P$, see Figure~\ref{fig:full}(b), then the copy contains
+the points $B=(2,y_3)$, $C=(x_3,y_3)$ and $E=(x_3,y)$. All three belong to $D$: the point $A$ is to the left of $B$
+and $C$, the point $(1,y)$ is to the left of $E$, the point $(2,1)$ is below $B$, and $Z$ is below $C$ and $E$. So row
+$y$, column $x_3$, row $y_3$ and column $2$ form a path in $\Gamma$.
+
+Finally, if $(1,y)$ is not a point, then it plays $A$, see Figure~\ref{fig:full}(c). The points $C=(x_3,y)$ and
+$E=(x_3,y_2)$ belong to $D$, because $B$ and $P$ are on their left and $Z$ is below them. So the rows $y$ and $y_2$
+are both joined to column $x_3$, and $2\le y_2<y$.
+\end{proof}
+
+By induction on $y$ all rows are linked to column $2$. This pattern is its own mirror image, so all columns are linked
+to row $2$. Hence $\Gamma$ is connected.
+
+\subsection{Two of the three entries}
+
+Let $B,C\in T$ and $E\notin T$. Now a copy consists of the points $A,B,C$ in row $y_3$, the point $P$ below $B$, and
+the point $Z$ below $C$, with $Z$ lower than $P$.
+
+\begin{lemma}\label{lem:two}
+\begin{enumerate}
+\item[(a)] Every column $x\ge2$ such that $(x,1)$ is a point is linked to row $2$.
+\item[(b)] Every column $x\ge2$ such that $(x,1)$ is not a point is linked to a column $x'$ with $2\le x'<x$.
+\item[(c)] Every row $y\ge2$ contains a point of $D$.
+\end{enumerate}
+\end{lemma}
+
+By (a) and (b) all columns are linked to row $2$, and by (c) every row is joined to some column. So $\Gamma$ is
+connected.
+
+\begin{proof}[Proof of (a)]
+We use induction, beginning with the largest $x$. If $(x,2)$ is a point, it belongs to $D$ because of $(1,2)$ and
+$(x,1)$, and column $x$ is joined to row $2$. Otherwise $(x,2)$ plays $P$ or $Z$, because the other cells are in a row
+$y_3\ge3$, but not $Z$ by Lemma~\ref{lem:roles}(b). So it plays $P$, and the copy contains the points $B=(x,y_3)$,
+$C=(x_3,y_3)$ and $Z=(x_3,1)$. Then $B$ and $C$ belong to $D$, so the columns $x$ and $x_3$ are both joined to row
+$y_3$. Since $x_3>x$ and $(x_3,1)$ is a point, column $x_3$ is linked to row $2$ by the induction hypothesis.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+We consider the triples $(x_2,y_2,y_3)$ with $x_2<x$ and $1<y_2<y_3$ such that $(x_2,y_2)$, $(x_2,y_3)$ and $(x,y_3)$
+are points and row $y_3$ contains a point to the left of $(x_2,y_3)$. If a cell $(x,v)\notin M$ plays $Z$, then the
+copy gives such a triple with $y_2>v$. In particular there is at least one triple, because $(x,1)$ plays $Z$ by
+Lemma~\ref{lem:roles}(a).
+
+Let $h$ be the row of the lowest point of column $x$. Suppose that there is a triple with $y_3>h$. Then $(x_2,y_3)$
+and $(x,y_3)$ belong to $D$, so the columns $x_2$ and $x$ are both joined to row $y_3$, and (b) holds with $x'=x_2$.
+
+Now suppose that $y_3=h$ for all triples. Take one with the largest $y_2$, and let $(w,h)$ be a point to the left of
+$(x_2,h)$. The cell $(x,y_2)$ is not a point, because $y_2<h$. It does not play $A$ by Lemma~\ref{lem:roles}(b),
+because $(x_2,y_2)$ is on its left. It does not play $B$ or $C$, because then $P$ or $Z$ would be a point below it in
+column $x$. It does not play $Z$ by the choice of the triple. So it plays $P$. Let $A',B',C',Z'$ be the other points
+of the copy, with $B'=(x,y')$. Then $y'\ge h$, and $Z'$ is lower than row $y_2$ and to the right of column $x$. If
+$y'=h$, then $(w,h)$, $(x_2,h)$, $C'$, $(x_2,y_2)$, $Z'$ form a copy of $T$ in $M$, see Figure~\ref{fig:two}(a). If
+$y'>h$, then $A'$, $B'$, $C'$, $(x,h)$, $Z'$ form a copy of $T$ in $M$, see Figure~\ref{fig:two}(b). Both are
+impossible.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  \foreach \c/\t in {0/w,1/x_2,2/x,3.3/{}} {\draw[gray!55] (\c,-0.3) -- (\c,2.4); \node at (\c,-0.6) {\scriptsize$\t$};}
+  \foreach \r/\t in {0/{},1/y_2,2/h} {\draw[gray!55] (-0.3,\r) -- (3.6,\r); \node at (-0.6,\r) {\scriptsize$\t$};}
+  \draw[very thick] (0,2) -- (3.3,2) -- (3.3,0) (1,2) -- (1,1);
+  \pM{0}{2}\pM{1}{2}\pM{2}{2}\pM{3.3}{2}\pM{1}{1}\pO{2}{1}\pM{3.3}{0}
+  \node at (3.65,2.3) {\scriptsize$C'$}; \node at (3.65,0.25) {\scriptsize$Z'$}; \node at (2.25,2.3) {\scriptsize$B'$};
+  \node at (1.6,-1.2) {(a)};
+  \begin{scope}[xshift=7.5cm]
+    \foreach \c/\t in {0/{},1/x_2,2/x,3.3/{}} {\draw[gray!55] (\c,-0.3) -- (\c,3.2); \node at (\c,-0.6) {\scriptsize$\t$};}
+    \foreach \r/\t in {0/{},1/y_2,2/h,2.8/y'} {\draw[gray!55] (-0.3,\r) -- (3.6,\r); \node at (-0.6,\r) {\scriptsize$\t$};}
+    \draw[very thick] (0,2.8) -- (3.3,2.8) -- (3.3,0) (2,2.8) -- (2,2);
+    \pM{0}{2.8}\pM{2}{2.8}\pM{3.3}{2.8}\pM{2}{2}\pM{1}{2}\pM{1}{1}\pO{2}{1}\pM{3.3}{0}
+    \node at (0.3,3.1) {\scriptsize$A'$}; \node at (2.25,3.1) {\scriptsize$B'$}; \node at (3.65,3.1) {\scriptsize$C'$}; \node at (3.65,0.25) {\scriptsize$Z'$};
+    \node at (1.6,-1.2) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The end of the proof of Lemma~\ref{lem:two}(b). The thick lines show the copy of $T$ in $M$.}\label{fig:two}
+\end{figure}
+
+\begin{proof}[Proof of (c)]
+Suppose that row $y\ge2$ contains no point of $D$. If $(1,y)$ is not a point, then it plays $A$, and the point $C$ of
+the copy belongs to $D$, because $B$ is on its left and $Z$ is below it. So $(1,y)$ is a point, and no other point of
+row $y$ has a point below it. This also shows that a cell of row $y$ to the right of $(1,y)$ never plays $B$, because
+then $C$ would be a point of row $y$ with $Z$ below it.
+
+Let $W$ be the set of the columns $x\ge2$ that contain a point below row $y$ and a point above row $y$. The cell
+$(2,y)$ is not a point, because $(2,1)$ is one. It is in the column $x_1$ or $x_2$ of its copy. It does not play $A$
+by Lemma~\ref{lem:roles}(b), and not $B$. So it plays $P$, and the points $C$ and $Z$ of the copy show that $x_3\in
+W$. Let $x$ be the largest element of $W$. Then $(x,y)$ is not a point, because a point of column $x$ is below it. It
+does not play $A$ or $Z$ by Lemma~\ref{lem:roles}(b), and not $B$. It does not play $C$, because then $B$ would be a
+point of row $y$ with $A$ on its left and $P$ below it, that is a point of $D$. So it plays $P$, and the column
+$x_3>x$ of the copy belongs to $W$, a contradiction.
+\end{proof}
+
+\subsection{Only the corner}\label{sec:onlycorner}
+
+Let $C\in T$ and $B,E\notin T$. Now a copy consists of the points $A=(x_1,y_3)$, $C=(x_3,y_3)$, $Z=(x_3,y_1)$ and a
+point $P$ strictly inside the rectangle that they span. By the first part of Lemma~\ref{lem:LU}, whose proof is
+complete for this pattern, every row $y$ has a leftmost point, in column $l(y)$ say, and every column $x$ has a lowest
+point, in row $h(x)$ say. For a point $d=(x,y)$ in $D$ let
+\[
+  R(d)=\{(u,v):\ l(y)<u<x,\ h(x)<v<y\},
+\]
+see Figure~\ref{fig:corner}(a). Then the following holds.
+\begin{align}
+  &\text{For $d\in D$ the rectangle $R(d)$ contains no point of $M$.}\label{eq:R1}\\
+  &\text{A cell $z\notin M$ plays $P$ if and only if $z\in R(d)$ for some $d\in D$.}\label{eq:R2}
+\end{align}
+Indeed, the points $(l(y),y)$, $d$, $(x,h(x))$ and a point in $R(d)$ would form a copy of $T$ in $M$. If $z$ plays
+$P$, then the point $C$ of the copy belongs to $D$, and $z\in R(C)$. The converse is clear.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \fill[gray!20] (0,0) rectangle (3,2);
+  \draw[gray!70] (0,0) rectangle (3,2);
+  \pM{0}{2}\pD{3}{2}\pM{3}{0}
+  \node at (3.3,2.25) {\scriptsize$d$}; \node at (1.5,1) {\scriptsize$R(d)$};
+  \node at (0,-0.4) {\scriptsize$l(y)$}; \node at (3,-0.4) {\scriptsize$x$}; \node at (-0.5,2) {\scriptsize$y$}; \node at (-0.55,0) {\scriptsize$h(x)$};
+  \node at (1.5,-1.1) {(a)};
+  \begin{scope}[xshift=6cm]
+    \draw[gray!70,fill=gray!20] (0,0) rectangle (3.2,2.7);
+    \draw[gray!70,fill=gray!40,fill opacity=0.5] (2,0.5) rectangle (4.4,2.2);
+    \pM{0}{2.7}\pD{3.2}{2.7}\pM{3.2}{0}\pM{2}{2.2}\pD{4.4}{2.2}\pM{4.4}{0.5}
+    \draw[gray!55] (-0.3,1.3) -- (5.3,1.3);
+    \pO{1.1}{1.3}\pO{3.2}{1.3}\pM{5}{1.3}
+    \node at (-0.6,1.3) {\scriptsize$Y$}; \node at (3.5,2.95) {\scriptsize$d'$}; \node at (4.75,2.4) {\scriptsize$d''$};
+    \node at (1.1,-0.4) {\scriptsize$p$}; \node at (3.2,-0.4) {\scriptsize$X'$}; \node at (4.4,-0.4) {\scriptsize$X''$}; \node at (5,-0.4) {\scriptsize$x$};
+    \node at (0,-0.4) {\scriptsize$l(Y')$}; \node at (2,-0.4) {\scriptsize$l(Y'')$};
+    \node at (2.5,-1.1) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) The rectangle $R(d)$ contains no points. (b) The end of the proof of Lemma~\ref{lem:corner}(b): here the
+leftmost point of row $Y''$ lies in $R(d')$.}\label{fig:corner}
+\end{figure}
+
+\begin{lemma}\label{lem:LUcorner}
+$L\cap U=\{(1,1)\}$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $z=(x,y)\ne(1,1)$ belongs to $L\cap U$. As in the proof of Lemma~\ref{lem:LU} we have $x,y\ge2$. Moreover
+$l(y)=x$ and $h(x)=y$. Let $V$ be the set of all triples $(u,v,Y)$ such that $(x,Y)$ and $(u,v)$ are points and
+\[
+  Y>y,\qquad l(Y)<u<x,\qquad 1<v<y.
+\]
+We claim: if a cell $(x,v_0)$ with $v_0<y$ plays $Z$, then there is a triple $(u,v,Y)\in V$ with $v>v_0$. Let
+$C=(x,Y)$ and $P=(u,v)$ be the points of the copy. Then $l(Y)<u<x$ and $v_0<v<Y$. Since $z$ is the lowest point of
+column $x$, we have $Y\ge y$, and $Y\ne y$, because $A$ is to the left of $C$, but no point is to the left of $z$. So
+$C\in D$ and $h(x)=y<Y$. By \eqref{eq:R1} the point $P$ is not in $R(C)$, hence $v\le y$. And $v\ne y$, because no
+point is to the left of $z$. This proves the claim.
+
+The cell $(x,1)$ is not a point, because $y\ge2$, and it plays $Z$. So $V$ is not empty. Choose $(u,v,Y)\in V$ with
+the largest $v$. The cell $(x,v)$ is not a point, because $v<y$. It does not play $A$ by Lemma~\ref{lem:roles}(b),
+because $(u,v)$ is on its left. It does not play $C$, because there is no point below it. It does not play $Z$ by the
+claim and the choice of $v$. So it plays $P$, and by \eqref{eq:R2} there is a point $d=(X,Y')$ in $D$ with $l(Y')<x<X$
+and $h(X)<v<Y'$. The point $z=(x,y)$ is not in $R(d)$, therefore $Y'\le y$. And $Y'\ne y$, because $l(y)=x$. So
+$v<Y'<y$. If $l(Y')>l(Y)$, then $(l(Y'),Y',Y)$ belongs to $V$, in contradiction to the choice of $v$. So $l(Y')\le
+l(Y)<u$, and $(u,v)$ lies in $R(d)$, in contradiction to \eqref{eq:R1}.
+\end{proof}
+
+This completes the proof of Lemma~\ref{lem:LU}.
+
+\begin{lemma}\label{lem:corner}
+\begin{enumerate}
+\item[(a)] Every column $x\ge2$ such that $(x,1)$ is a point is linked to row $2$.
+\item[(b)] Every column $x\ge2$ such that $(x,1)$ is not a point is linked to a column $x'$ with $2\le x'<x$.
+\end{enumerate}
+\end{lemma}
+
+So all columns are linked to row $2$. This pattern is its own mirror image, so all rows are linked to column $2$, and
+$\Gamma$ is connected. This will complete the proof of Proposition~\ref{prop:connected}.
+
+\begin{proof}[Proof of (a)]
+We use induction, beginning with the largest $x$. If $(x,2)$ is a point, it belongs to $D$ because of $(1,2)$ and
+$(x,1)$, and column $x$ is joined to row $2$. Otherwise it plays neither $A$ nor $Z$ by Lemma~\ref{lem:roles}(b), and
+not $C$, which is in a row $y_3\ge3$. So it plays $P$, and by \eqref{eq:R2} there is a point $d=(X,Y)\in D$ with
+$l(Y)<x<X$ and $h(X)=1$. Among all points $d=(X,Y)\in D$ with these two properties we choose one with the largest $Y$.
+If $(x,Y)$ is a point, it belongs to $D$, because $(l(Y),Y)$ is on its left and $(x,1)$ is below it. Then the columns
+$x$ and $X$ are both joined to row $Y$, and column $X$ is linked to row $2$ by the induction hypothesis.
+
+Suppose that $(x,Y)$ is not a point. It plays neither $A$ nor $Z$ by Lemma~\ref{lem:roles}(b). If it plays $C$, then
+the point $P=(u,v)$ of the copy satisfies $l(Y)<u<x<X$ and $1<v<Y$, so it lies in $R(d)$, in contradiction to
+\eqref{eq:R1}. So it plays $P$, and there is a point $d'=(X',Y')\in D$ with $l(Y')<x<X'$ and $h(X')<Y<Y'$. By the
+choice of $Y$ we have $h(X')\ge2$, in particular $X'\ne X$. The point $d=(X,Y)$ does not lie in $R(d')$, so $X>X'$.
+Now $l(Y)<x<X'<X$ and $1<h(X')<Y$, so the lowest point of column $X'$ lies in $R(d)$, in contradiction to
+\eqref{eq:R1}.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Let $S$ be the set of all triples $(p,q,Y)$ such that $(x,Y)$ and $(p,q)$ are points and
+\[
+  l(Y)<p<x,\qquad 1<q<Y.
+\]
+If a cell $(x,v)\notin M$ plays $Z$, then the points $P=(p,q)$ and $C=(x,Y)$ of the copy give a triple in $S$ with
+$q>v$. In particular $S$ is not empty, because $(x,1)$ plays $Z$ by Lemma~\ref{lem:roles}(a).
+
+\emph{Step 1. There is a triple in $S$ with $Y>h(x)$.} Let $h=h(x)$, and suppose that $Y=h$ for all triples in $S$.
+Choose one, $(p,q,h)$, with the largest $q$. The cell $(x,q)$ is not a point, because $q<h$. It does not play $A$,
+because $(p,q)$ is on its left, it does not play $C$, because no point is below it, and it does not play $Z$ by the
+choice of $q$. So there is a point $d=(X,Y')\in D$ with $l(Y')<x<X$ and $h(X)<q<Y'$. The point $(x,h)$ does not lie in
+$R(d)$, so $Y'\le h$. If $l(Y')\le l(h)$, then $l(Y')<p$, and $(p,q)$ lies in $R(d)$, in contradiction to
+\eqref{eq:R1}. If $l(Y')>l(h)$, then $Y'<h$, and $(l(Y'),Y',h)$ is a triple in $S$ with $Y'>q$, in contradiction to
+the choice of $q$.
+
+\emph{Step 2.} Now let $Y$ be the largest row that occurs in the triples of $S$, and among the triples with this $Y$
+choose $(p,q,Y)$ with the smallest $p$. Then $Y>h(x)$ by Step 1, so $(x,Y)$ belongs to $D$, and column $x$ is joined
+to row $Y$. We look for another point of $D$ in row $Y$, to the left of $(x,Y)$. The choice of the triple has two
+consequences:
+\begin{align}
+  &\text{if $(x,Y')$ is a point and $Y'>Y$, then $l(Y')\ge p$;}\label{eq:S1}\\
+  &\text{if $(X,Y)\notin M$ plays $C$ and $X<x$, then the point $P=(s,t)$ of the copy has $s\ge p$.}\label{eq:S2}
+\end{align}
+For otherwise $(p,q,Y')$ would be a triple in $S$ with a larger $Y$, or $(s,t,Y)$ one with a smaller $p$.
+
+If $(p,Y)$ is a point, it belongs to $D$, because $(l(Y),Y)$ is on its left and $(p,q)$ is below it, and we are done.
+Otherwise it does not play $A$ or $Z$ by Lemma~\ref{lem:roles}(b), and not $C$ by \eqref{eq:S2}. So it plays $P$ and
+lies in $R(d')$ for some $d'=(X',Y')\in D$. Choose such a point $d'$ with the largest $X'$. Then $l(Y')<p<X'$ and
+$h(X')<Y<Y'$. The point $(x,Y)$ does not lie in $R(d')$, so $X'\le x$, and $X'\ne x$ by \eqref{eq:S1}. So $p<X'<x$.
+
+If $(X',Y)$ is a point, it belongs to $D$, because $(l(Y),Y)$ is on its left and $(X',h(X'))$ is below it, and we are
+done. Suppose that it is not a point. For the same reason it plays neither $A$ nor $Z$. If it plays $C$, then the
+point $P=(s,t)$ of the copy satisfies $p\le s<X'$ by \eqref{eq:S2} and $h(X')<t<Y$, because $Z$ is a point of column
+$X'$. So $(s,t)$ lies in $R(d')$, in contradiction to \eqref{eq:R1}. Hence $(X',Y)$ plays $P$ and lies in $R(d'')$ for
+some $d''=(X'',Y'')\in D$. So $l(Y'')<X'<X''$ and $h(X'')<Y<Y''$. If $l(Y'')<p$, then $(p,Y)$ lies in $R(d'')$, in
+contradiction to the choice of $X'$. So
+\[
+  l(Y')<p\le l(Y'')<X'<X'',
+\]
+see Figure~\ref{fig:corner}(b). The point $d'=(X',Y')$ does not lie in $R(d'')$, so $Y'\ge Y''$. The point
+$(l(Y''),Y'')$ does not lie in $R(d')$, so $Y''\ge Y'$. So $Y'=Y''$, in contradiction to $l(Y')<l(Y'')$.
+\end{proof}
+
+\section{Patterns with a zero in the corner}\label{sec:nocorner}
+
+In this section $C\notin T$, that is $t_{13}=0$, and $M$ is a $T$-saturated matrix. In a copy of $T$ the cells in
+column $x_3$ are now $Z$ and, if $E\in T$, the cell $E$. They are below row $y_3$. So a cell of the last column that
+is not a point is in one of the rows $1,\dots,m-1$, and in one of the rows $1,\dots,m-2$ if $E\notin T$. This shows:
+\begin{equation}\label{eq:corner}
+  (n,m)\text{ is a point, and if }E\notin T\text{, then }(n,m-1)\text{ is a point, too.}
+\end{equation}
+
+\subsection{Both neighbors}
+
+Let $B,E\in T$ and $C\notin T$. We have $|M|=m+n-1+|D|$ by Lemma~\ref{lem:LU}, and we shall find one point of $D$ in
+every column $x\ge2$ and one in every row $y\ge2$ such that almost all of these points are different.
+
+\begin{lemma}\label{lem:above}
+(a) If $(x,y)\in L$, then all points above $(x,y)$ in column $x$ belong to $L$. (b) If $(x,y)\in U$, then all points
+to the right of $(x,y)$ in row $y$ belong to $U$.
+\end{lemma}
+
+\begin{proof}
+By reflection it is enough to prove (a). Suppose that $(x,Y)$ is a point with $Y>y$ and that there is a point $(w,Y)$
+with $w<x$. Then $x\ge2$, and $(1,y)$ is not a point, because $(x,y)\in L$. So $(1,y)$ plays $A$. The copy has the
+points $B=(x_2,y)$, $P=(x_2,y_2)$, $E$ and $Z$, and $x_2\ge x$. If $x_2>x$, then $(x,y)$ can take the place of $A$. If
+$x_2=x$, then $(w,Y)$, $(x,Y)$, $P$, $E$, $Z$ form a copy of $T$. Both are impossible.
+\end{proof}
+
+Every column $x\ge2$ contains a point that is not in $L$. Otherwise $(x,1)$ would not be a point, because $(1,1)$ is
+on its left, so it would play $Z$, and the point $E$ of the copy is a point of column $x$ with $P$ on its left. By
+reflection every row $y\ge2$ contains a point that is not in $U$. So we can define
+\begin{center}
+$f_x$ is the highest point of column $x$ that is not in $L$ \quad$(2\le x\le n)$,\\
+$e_y$ is the rightmost point of row $y$ that is not in $U$ \quad$(2\le y\le m)$.
+\end{center}
+
+\begin{lemma}\label{lem:fe}
+All points $f_x$ and $e_y$ belong to $D$.
+\end{lemma}
+
+\begin{proof}
+By reflection it is enough to show that $f_x=(x,F)$ is not in $U$. Suppose that it is, so there is no point below it
+in column $x$. By Lemma~\ref{lem:above}(b) we have:
+\begin{equation}\label{eq:right}
+  \text{no point to the right of $f_x$ in row $F$ has a point below it.}
+\end{equation}
+
+\emph{There is no other point in column $x$.} Otherwise let $(x,y)$ be the lowest point above $f_x$. It is in $L$, so
+$(1,y)$ is not a point and plays $A$. The copy has a point $B=(x_2,y)$ with $x_2\ge x$. If $x_2>x$, then $(x,y)$ can
+take the place of $A$, a contradiction. If $x_2=x$, then $P$ is a point of column $x$ below $(x,y)$, so $P=f_x$. Then
+$E$ is a point to the right of $f_x$ with $Z$ below it, in contradiction to \eqref{eq:right}.
+
+We call a row $Y>F$ \emph{good} if it contains a point that is not in $L$ in a column to the left of $x$.
+
+\emph{There is a good row.} If $F>1$, then $(x,1)$ is not a point and plays $Z$. The point $E$ of the copy is in
+column $x$, so $E=f_x$. The row $y_3>F$ of the copy is good, because it contains $B$ with $A$ on its left. If $F=1$,
+then $(x,2)$ is not a point. It does not play $A$ or $B$, which are in a row $y_3\ge3$, and it does not play $P$ or
+$Z$, because then $B$ or $E$ would be a point above it in column $x$. So it plays $E$, and again the row $y_3$ of the
+copy is good.
+
+\emph{Above every good row there is another one.} Let $Y$ be good. The cell $(x,Y)$ is not a point. It does not play
+$A$ by Lemma~\ref{lem:roles}(b). It does not play $P$ or $Z$, because no point is above it in column $x$. If it plays
+$B$, then $P=f_x$, and $E$ is a point to the right of $f_x$ with $Z$ below it, in contradiction to \eqref{eq:right}.
+So it plays $E$, and the row $y_3>Y$ of the copy is good, because it contains $B$ with $A$ on its left.
+
+The last two statements contradict each other, because there are only finitely many rows.
+\end{proof}
+
+\begin{lemma}\label{lem:feequal}
+If $f_x=e_y$, then this point is $(n,m)$.
+\end{lemma}
+
+\begin{proof}
+Let $d=(x,y)$ be the point $f_x=e_y$. By Lemma~\ref{lem:fe} it belongs to $D$. Let $(w,y)$ be a point to the left of
+it. We first note:
+\begin{equation}\label{eq:noPEZ}
+  \text{there are no points $(x,y_2)$, $(x_3,y_2)$, $(x_3,y_1)$ with $x<x_3$ and $y_1<y_2\le y$.}
+\end{equation}
+For if $y_2=y$, then $(x_3,y)$ would be a point to the right of $e_y$ that is not in $U$. If $y_2<y$, then $(w,y)$,
+$d$ and the three points form a copy of $T$.
+
+\emph{There is no point above $d$ in column $x$, and no point to the right of $d$ in row $y$.} Suppose that there is a
+point above $d$, and let $(x,Y)$ be the lowest one. It is in $L$, because $d=f_x$. So $(1,Y)$ is not a point and plays
+$A$. The copy has a point $B=(x_2,Y)$ with $x_2\ge x$. If $x_2>x$, then $(x,Y)$ can take the place of $A$. So $x_2=x$,
+and $P$ is a point of column $x$ below $(x,Y)$. So $P$ is in a row $y_2\le y$, and $P,E,Z$ contradict
+\eqref{eq:noPEZ}. The second statement is the reflection of the first one.
+
+If $y=m$, then $x=n$, because $(n,m)$ is a point, and in the same way $x=n$ implies $y=m$. Suppose that $x<n$ and
+$y<m$. Let $Y>y$. The cell $(x,Y)$ is not a point. It does not play $P$ or $Z$, because then $B$ or $E$ would be a
+point above it in column $x$. It does not play $B$, because then $P$ would be a point of column $x$ below it, so in a
+row $y_2\le y$, and $P,E,Z$ would contradict \eqref{eq:noPEZ}. So it plays $A$ or $E$.
+
+Suppose that some row above $y$ contains a point that is not in $L$ in a column to the left of $x$, and let $Y$ be the
+highest row of this kind. Then $(x,Y)$ does not play $A$ by Lemma~\ref{lem:roles}(b). So it plays $E$, and then the
+row $y_3>Y$ of the copy is of this kind because of the point $B$, a contradiction. Hence there is no such row, and
+therefore no cell $(x,Y)$ with $Y>y$ plays $E$. So all of them play $A$, and by Lemma~\ref{lem:roles}(b) the rows
+above $y$ contain no points in the columns $1,\dots,x$. By reflection the columns to the right of $x$ contain no
+points in the rows $1,\dots,y$. But $(x,y+1)$ plays $A$, and the point $P=(x_2,y_2)$ of the copy satisfies $x_2>x$ and
+$y_2\le y$, a contradiction.
+\end{proof}
+
+By Lemmas~\ref{lem:fe} and \ref{lem:feequal} the set $D$ contains at least $(n-1)+(m-1)-1=m+n-3$ points. So
+$|M|\ge2m+2n-4$. Figure~\ref{fig:nocorner}(a) shows an example.
+
+\subsection{The lower right boundary}
+
+Now let $C\notin T$ and $E\notin T$. The pattern with $E\in T$ and $B,C\notin T$ is the mirror image of the one with
+$B\in T$ and $C,E\notin T$. We say that a cell $(x',y')$ is \emph{southeast} of $(x,y)$ if $x'>x$ and $y'<y$. Let $S$
+be the set of the points of $M$ that have no point southeast of them.
+
+\begin{lemma}[Fulek and Keszegh {\cite[Lemma 3.3]{FK}}]\label{lem:path}
+If $C,E\notin T$, then $S$ is a path from $(1,1)$ to $(n,m)$ with steps $(1,0)$ and $(0,1)$. In particular
+$|S|=m+n-1$.
+\end{lemma}
+
+\begin{proof}
+The lemma in \cite{FK} is more general. Here is the proof for our patterns. The points $(1,1)$ and $(n,m)$ belong to
+$S$. If $(x,y)$ and $(x',y')$ are points of $S$, then neither is southeast of the other. So $x\le x'$ and $y\le y'$ or
+the other way round. This means that $S$ is a chain for the coordinatewise order, with the least element $(1,1)$ and
+the greatest element $(n,m)$. Let $p=(x,y)$ and $q=(x',y')$ be two consecutive elements of this chain, $p$ before $q$,
+and suppose that $q-p$ is neither $(1,0)$ nor $(0,1)$. If $x<x'$ and $y<y'$, let $c=(x',y)$. Otherwise $p$ and $q$ are
+in the same row or in the same column, and we choose a cell $c$ strictly between them. A cell southeast of $c$ is also
+southeast of $p$ or of $q$, so no point is southeast of $c$. Hence $c$ is not a point, because otherwise it would
+belong to $S$ and lie between $p$ and $q$. It does not play $A$, $B$ or $P$, because $Z$ is southeast of these. So it
+plays $Z$. Let $P=(x_2,y_2)$ be the point of the copy, which is northwest of $c$. No point is southeast of $P$,
+because it could take the place of $Z$. So $P\in S$. If $p$ and $q$ are in one row, then $q$ is southeast of $P$, and
+if they are in one column, then $p$ is southeast of $P$. This is impossible. If $c=(x',y)$, then $x_2<x'$ and $y_2>y$.
+So $P$ comes before $q$ and after $p$ in the chain, which is impossible, too.
+\end{proof}
+
+\begin{lemma}\label{lem:pathB}
+Let $B\in T$ and $C,E\notin T$.
+\begin{enumerate}
+\item[(a)] $L\cap S=\{(1,1)\}$.
+\item[(b)] If $p=(x,y)$ is a point of $S$ different from $(1,1)$ and $(n,m)$, then there is a point above $p$ in
+column $x$ that is not in $L$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $(x,y)\in L\cap S$. If $x=1$, then $y=1$, because otherwise $(2,1)$ is southeast of $(x,y)$. If $x\ge2$, then
+$(1,y)$ is not a point and plays $A$. The copy has a point $B=(x_2,y)$, so $x_2\ge x$, and its point $Z$ is southeast
+of $(x,y)$, a contradiction.
+
+(b) By (a) we have $x\ge2$. If the next point of the path $S$ is $(x,y+1)$, then this point is not in $L$ by (a).
+Otherwise the next point is $(x+1,y)$. Then $x<n$, and $y<m$, because $(n,m-1)$ is a point by \eqref{eq:corner} and is
+not southeast of $p$. Suppose that all points above $p$ in column $x$ belong to $L$, and consider the cell
+$c=(x,y+1)$.
+
+Let $c$ be a point. It is in $L$, so $(1,y+1)$ is not a point and plays $A$. The copy has points $B=(x_2,y+1)$ with
+$x_2\ge x$, $P=(x_2,y_2)$ with $y_2\le y$ and $Z$ southeast of $P$. So $Z$ is southeast of $p$, a contradiction.
+
+Let $c$ not be a point. If it plays $A$ or $B$, then the point $P$ of the copy is in a column $x_2\ge x$ and a row
+$y_2\le y$, and $Z$ is southeast of $p$ again. If it plays $P$, then $B$ is a point above $p$ with $A$ on its left, in
+contradiction to our assumption. If it plays $Z$, then $A$, $B$, $P$ and $p$ form a copy of $T$ in $M$, because $p$ is
+below $c$. All of this is impossible.
+\end{proof}
+
+Now we can count the points of $M$ for the pattern with $B\in T$ and $C,E\notin T$. Every row $y$ contains a point,
+because $(1,y)$ is a point or plays $A$ with a point $B$ in row $y$. So $|L|=m$. Every column $x\ge2$ contains a point
+of the path $S$, which is not in $L$ by Lemma~\ref{lem:pathB}(a). Let $f_x$ be the highest point of column $x$ that is
+not in $L$. By Lemma~\ref{lem:pathB}(b) no point of $S\setminus\{(1,1),(n,m)\}$ is one of the $f_x$, and by (a) none
+is in $L$. So $L$, the set of the points $f_2,\dots,f_n$, and $S\setminus\{(1,1),(n,m)\}$ are disjoint, see
+Figure~\ref{fig:nocorner}(b), and
+\[
+  |M|\ge m+(n-1)+(m+n-3)=2m+2n-4 .
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  \board{5}{5}
+  \foreach \c/\r/\name in {1/1/LU,2/1/U,1/2/L,2/2/e,3/2/U,1/3/L,2/3/f,3/3/e,4/3/U,2/4/L,3/4/f,4/4/e,5/4/U,1/5/L,4/5/f,5/5/fe} {\cellname{\c}{\r}{\name}}
+  \node at (2.5,-0.9) {(a)};
+  \begin{scope}[xshift=9cm]
+    \draw[gray!35,line width=8pt] (0.5,0.5) -- (2.5,0.5) -- (2.5,1.5) -- (3.5,1.5) -- (3.5,2.5) -- (4.5,2.5) -- (4.5,3.5) -- (5.5,3.5) -- (5.5,4.5);
+    \board{6}{5}
+    \foreach \c/\r/\name in {1/1/L,2/1/S,3/1/S,1/2/L,2/2/f,3/2/S,4/2/S,1/3/L,3/3/f,4/3/S,5/3/S,3/4/L,4/4/f,5/4/S,6/4/S,2/5/L,5/5/f,6/5/f} {\cellname{\c}{\r}{\name}}
+    \node at (3,-0.9) {(b)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two saturated matrices with the points that are counted in this section. Empty cells contain zeros. (a) For
+the pattern with $B,E\in T$: the points of $L$ and $U$, the points $f_x$ ($f$) and the points $e_y$ ($e$). (b) For the
+pattern with only $B\in T$: the points of $L$, the points $f_x$, and the other points of the gray path
+$S$.}\label{fig:nocorner}
+\end{figure}
+
+\subsection{The identity matrix}
+
+For $T=I_3$ Theorem~\ref{thm:main} is the case $k=3$ of \eqref{eq:BC}. We include a short proof. Let $N$ be the set of
+the points of $M$ that have no point northwest of them, that is above and to the left. The half turn
+$(x,y)\mapsto(n+1-x,m+1-y)$ maps copies of $I_3$ to copies of $I_3$ and exchanges southeast and northwest. So
+Lemma~\ref{lem:path} gives $|S|=|N|=m+n-1$. Let $p=(x,y)$ be in $S\cap N$. If $x\ge2$ and $y\le m-1$, then the cell
+$c=(x-1,y+1)$ is not a point, because it is northwest of $p$. If it plays $P$ or $Z$, then $A$ is a point northwest of
+$c$ and of $p$. If it plays $A$, then the point $P$ of the copy is in a column $x_2\ge x$ and a row $y_2\le y$, so $Z$
+is southeast of $p$. Both are impossible. So $x=1$ or $y=m$, and by the half turn $x=n$ or $y=1$. Hence $p$ is $(1,1)$
+or $(n,m)$, and $|M|\ge|S\cup N|=2(m+n-1)-2=2m+2n-4$. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Matrices with many ones}\label{sec:ex}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ex}]
+By Theorem~\ref{thm:main} it is enough to show that a matrix $M$ that avoids $T$ has at most $2m+2n-4$ points if
+$t_{13}=0$ or $m=3$ or $n=3$, and to give an example with more points if $t_{13}=1$ and $m,n\ge4$.
+
+First let $m=3$. If $M$ has more than $2n+2$ points, then it has at least three full columns, and these contain every
+pattern with three rows and three columns. So $|M|\le2n+2=2m+2n-4$. The case $n=3$ is the same.
+
+Now let $t_{13}=0$. If $M$ avoids $T$, then it avoids the pattern with $t_{12}=t_{23}=1$ and $t_{13}=0$. So let $T$ be
+this pattern. Let $L$, $U$ and $D$ be defined as in Section~\ref{sec:prelim}. If every row and every column contains a
+point, then the leftmost point of row $1$ belongs to $L\cap U$, and $|L\cup U|\le m+n-1$. If a row or a column
+contains no point, then $|L|+|U|\le m+n-1$. Consider a point $p$ of $D$. There cannot be a point $q\in D$ above $p$ in
+its column and at the same time a point $r\in D$ to the right of $p$ in its row, because a point to the left of $q$,
+the points $q$, $p$, $r$ and a point below $r$ would form a copy of $T$. So every point of $D$ is the highest point of
+$D$ in its column or the rightmost point of $D$ in its row. The points of $D$ lie in $n-1$ columns and $m-1$ rows, and
+the rightmost point in the highest row that contains points of $D$ is counted twice. So $|D|\le(n-1)+(m-1)-1$, also if
+$D$ is empty, and $|M|\le2m+2n-4$.
+
+Finally let $t_{13}=1$. The matrix
+\begin{equation}\label{eq:thirteen}
+  \begin{pmatrix}0&1&1&1\\1&1&0&1\\1&1&1&1\\1&1&1&0\end{pmatrix}
+\end{equation}
+has $13=2\cdot4+2\cdot4-3$ ones. It avoids the pattern with $t_{13}=1$ and $t_{12}=t_{23}=0$, because the rectangles
+$R(d)$ of Section~\ref{sec:onlycorner} contain no points: the only one that is not empty belongs to $d=(4,4)$ and
+consists of the cell $(3,3)$. So it avoids all patterns with $t_{13}=1$. To a matrix that avoids the pattern with
+$t_{13}=1$ and $t_{12}=t_{23}=0$ we can add a new row at the top that has ones only in the last two columns, and a new
+column at the left that has ones only in the two lowest rows. A copy that uses the new row would have $A$ and $C$ in
+this row and a column between them. A copy that uses the new column would have $A$ in it, in a row $y_3\ge3$. So the
+larger matrices avoid the pattern, too, and every new row or column has two ones. In this way we get from
+\eqref{eq:thirteen} an $m\times n$ matrix with $2m+2n-3$ ones for all $m,n\ge4$.
+\end{proof}
+
+The matrix \eqref{eq:thirteen} is in fact saturated for all four patterns with $t_{13}=1$. We do not know the function
+$\ex(m,n,T)$ for these patterns. For $t_{12}=t_{13}=t_{23}=1$ it grows faster than linearly, because $T$ contains the
+$2\times2$ matrix of ones.
+
+\section{Larger triangular patterns}\label{sec:large}
+
+For a matrix $P'$ let $P'\oplus1$ be the matrix $\begin{pmatrix}P'&0\\0&1\end{pmatrix}$.
+
+\begin{theorem}[Fulek and Keszegh {\cite[Theorem 1.9]{FK}}]\label{thm:FK}
+Let $P'=A\oplus1$ for some 0-1 matrix $A$. Then
+\begin{equation}\label{eq:FK}
+  \sat(m,n,P'\oplus1)=\sat(m-1,n-1,P')+m+n-1\qquad(m,n\ge2),
+\end{equation}
+and the same is true for $\ex$ in place of $\sat$.
+\end{theorem}
+
+\begin{proof}[Proof of Corollary~\ref{cor:k}]
+Let $T_k$ be the matrix that one obtains from $I_k$ by changing the entry $(1,2)$ to $1$. For $k=3$ the corollary is a
+case of Theorem~\ref{thm:ex}. Suppose that it is true for some $k\ge3$. We have $T_{k+1}=T_k\oplus1$, and $T_k$ has
+the form $A\oplus1$. So for $m,n\ge k+1$ both $\sat(m,n,T_{k+1})$ and $\ex(m,n,T_{k+1})$ are equal to
+\[
+  (k-1)\bigl((m-1)+(n-1)-k+1\bigr)+m+n-1=k(m+n-k),
+\]
+which is the formula for $k+1$. The pattern with the additional one in the position $(k-1,k)$ is the mirror image of
+$T_k$, and the formula is symmetric in $m$ and $n$.
+\end{proof}
+
+Now let $k=4$. We denote the upper triangular patterns with ones on the diagonal by the words
+$t_{12}t_{13}t_{14}\,t_{23}t_{24}\,t_{34}$ of their entries above the diagonal. The formula in Question~\ref{q:source}
+is $\sat(m,n,T)=3(m+n-3)$.
+
+\begin{proposition}\label{prop:four}
+For $42$ of the $64$ patterns there are $m,n\in\{5,6\}$ such that $\sat(m,n,T)<3(m+n-3)$. The other $22$ patterns are
+the following, where the letters $a,b,c$ stand for arbitrary entries:
+\begin{gather*}
+  000\,ab\,c,\qquad ab0\,c0\,0,\qquad 100\,00\,1,\qquad 111\,11\,1,\\
+  010\,10\,1,\quad 100\,11\,0,\qquad 011\,11\,1,\quad 111\,11\,0,\qquad 100\,11\,1,\quad 110\,10\,1 .
+\end{gather*}
+\end{proposition}
+
+\begin{proof}
+For each of the $42$ patterns the file \file{examples.json} that accompanies this paper contains a $T$-saturated
+matrix with fewer than $3(m+n-3)$ ones: $34$ matrices with $m=n=5$, five with $(m,n)=(5,6)$, one with $(m,n)=(6,5)$,
+and two with $m=n=6$. That they are saturated can be checked from the definition, and the program \file{verify.py}
+does this. Here are two of them, for the patterns $101\,10\,1$ and $100\,10\,1$:
+\begin{equation}\label{eq:few}
+  \begin{pmatrix}1&1&0&0&1\\1&1&1&0&0\\1&0&1&1&0\\1&1&0&1&1\\1&1&1&1&1\end{pmatrix}
+  \text{ for }\begin{pmatrix}1&1&0&1\\0&1&1&0\\0&0&1&1\\0&0&0&1\end{pmatrix},\qquad
+  \begin{pmatrix}1&1&1&0&1&1\\1&1&1&0&0&1\\1&0&0&1&1&1\\1&1&1&1&0&0\\1&1&0&0&1&1\\1&1&1&0&1&1\end{pmatrix}
+  \text{ for }\begin{pmatrix}1&1&0&0\\0&1&1&0\\0&0&1&1\\0&0&0&1\end{pmatrix}.
+\end{equation}
+The first one has $18$ ones and the second one $26$, while $3(m+n-3)$ is $21$ and $27$.
+\end{proof}
+
+The first two groups in Proposition~\ref{prop:four} are the patterns $1\oplus T'$ and $T'\oplus1$, where $T'$ is one
+of the eight matrices \eqref{eq:T}. They have two patterns in common, so there are $14$ of them. The next two patterns
+are their own mirror images, and the second line consists of three pairs of mirror images.
+
+We listed all saturated matrices for all $64$ patterns and small $m,n$ with a program. For each of the $22$ patterns
+we found $\sat(m,n,T)=3(m+n-3)$ for all $m,n$ with $4\le m,n\le8$ and $mn\le42$. If $m=4$ or $n=4$, this is true for
+all $64$ patterns in this range. For some of the other patterns the values are much smaller than the formula. For
+$T=100\,01\,1$ they are $19$, $21$, $23$ and $23$ for $(m,n)=(5,5)$, $(5,6)$, $(5,7)$ and $(6,6)$, where the formula
+gives $21$, $24$, $27$ and $27$.
+
+\begin{question}\label{q:four}
+Let $T$ be one of the $22$ patterns in Proposition~\ref{prop:four}. Is $\sat(m,n,T)=3(m+n-3)$ for all $m,n\ge4$?
+\end{question}
+
+For $000\,00\,0$, $100\,00\,0$ and $000\,00\,1$ this is true by \eqref{eq:BC} and Corollary~\ref{cor:k}. For the first
+two groups it would follow from Theorem~\ref{thm:main} if \eqref{eq:FK} were true for all triangular matrices $P'$
+with ones on the diagonal. We do not know whether it is. The proof in \cite{FK} uses that the last one of $P'$ is
+alone in its row and in its column. For $k\ge5$ and most patterns nothing seems to be known.
+
+\section{Programs}\label{sec:programs}
+
+Two programs accompany this paper, together with the file \file{examples.json}, which contains the matrices of the
+paper. They are written in Python, need no other packages, and run for less than a minute each.
+
+The zeros of a $T$-saturated matrix are exactly the minimal sets of cells that meet every copy of $T$ in the full
+$m\times n$ matrix. The program \file{verify.py} lists these sets. In this way it finds all saturated matrices for the
+eight patterns \eqref{eq:T} and for $15$ sizes, among them $5\times5$, $4\times6$ and $3\times7$. For each of these
+matrices it tests the number of ones and the statements about $L$, $U$, $D$, $\Gamma$, $f_x$, $e_y$ and $S$ from which
+the lower bound follows. It also checks the matrices of the paper, Corollary~\ref{cor:k} for $k=4$ and $m,n\le5$, the
+$42$ matrices of Proposition~\ref{prop:four}, and the values for the other $22$ patterns if $m=n=5$.
+
+The program \file{second\_check.py} shares no code with the first one. It goes through all $2^{mn}$ matrices of nine
+sizes up to $5\times5$, for the upper and the lower triangular patterns, and finds the same numbers of saturated
+matrices. Then it tests the steps of the proof for about $2000$ larger saturated matrices with up to $10$ rows and
+$11$ columns. A third program, \file{four\_rows.cpp}, gave the values for $k=4$ in Section~\ref{sec:large}. No
+computation is used in the proofs of the theorems.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author
+takes full responsibility for the contents.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{Berendsohn}
+B. A. Berendsohn, An exact characterization of saturation for permutation matrices, \emph{Combin. Theory} \textbf{3}
+(2023), no. 1. \href{https://arxiv.org/abs/2105.02210}{arXiv:2105.02210}.
+
+\bibitem{BDGG}
+A. Brahms, A. Duan, J. Geneson, and J. Greene, Saturation of 0-1 matrices, preprint, version 1, 5 March 2025.
+\href{https://arxiv.org/abs/2503.03193v1}{arXiv:2503.03193v1}.
+
+\bibitem{BC}
+R. A. Brualdi and L. Cao, Pattern-avoiding $(0,1)$-matrices and bases of permutation matrices, \emph{Discrete Appl.
+Math.} \textbf{304} (2021), 196-211. \href{https://arxiv.org/abs/2005.00379}{arXiv:2005.00379}.
+
+\bibitem{BrC}
+W. Bruns and A. Conca, Gr\"obner bases and determinantal ideals, in: \emph{Commutative Algebra, Singularities and Computer
+Algebra}, Kluwer, Dordrecht, 2003, 9-66. \href{https://arxiv.org/abs/math/0302058}{arXiv:math/0302058}.
+
+\bibitem{FK}
+R. Fulek and B. Keszegh, Saturation problems about forbidden 0-1 submatrices, \emph{SIAM J. Discrete Math.}
+\textbf{35} (2021), 1964-1977. \href{https://arxiv.org/abs/2010.08256}{arXiv:2010.08256}.
+
+\bibitem{HT}
+J. Herzog and N. V. Trung, Gr\"obner bases and multiplicity of determinantal and Pfaffian ideals, \emph{Adv. Math.}
+\textbf{96} (1992), 1-37. \href{https://doi.org/10.1016/0001-8708(92)90050-U}{doi:10.1016/0001-8708(92)90050-U}.
+
+\end{thebibliography}
+
+\end{document}
