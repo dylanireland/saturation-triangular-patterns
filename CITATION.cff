@@ -7,6 +7,7 @@ authors:
     given-names: Dylan
 version: 1.0.0
 date-released: 2026-12-24
+url: "https://hexagonmath.org/2612.10745"
 license: MIT
 abstract: >-
   A 0-1 matrix is saturated for a pattern if it avoids the pattern, but contains it as soon as any zero is changed to

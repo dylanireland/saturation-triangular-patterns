@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.10745](https://hexagonmath.org/2612.10745).
 
 How few ones can a table of zeros and ones have if it avoids a pattern, but every further one would create it? For
 the triangular patterns with three rows A. Brahms, A. Duan, J. Geneson and J. Greene conjectured the exact answer in
