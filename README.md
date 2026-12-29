@@ -77,7 +77,6 @@ matrices in [examples.json](examples.json), among them those for the 42 patterns
 
 This takes about half a minute and shares no code with the first program. It goes through all tables with up to 5 rows
 and 5 columns, more than 33 million, and finds the same numbers. Then it tests larger tables that it finds at random.
-Both programs run on GitHub after every change.
 
     c++ -O2 -std=c++17 -o four_rows four_rows.cpp
     ./four_rows 5 6
